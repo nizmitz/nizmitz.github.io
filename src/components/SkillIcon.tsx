@@ -1,5 +1,18 @@
 import React from 'react';
-import * as Icons from 'lucide-react';
+import { Boxes, Cloud, CloudLightning, Code, GitBranch, Layers, Lock, Ship, Terminal } from 'lucide-react';
+
+// Named imports only: `import * as Icons` pulled every lucide icon (~1 MB) into the bundle.
+// Add an icon here when data.ts starts using a new name.
+const ICONS: Record<string, React.ElementType> = {
+  Boxes,
+  Cloud,
+  CloudLightning,
+  GitBranch,
+  Layers,
+  Lock,
+  Ship,
+  Terminal,
+};
 
 interface SkillIconProps {
   name: string;
@@ -8,11 +21,6 @@ interface SkillIconProps {
 }
 
 export function SkillIcon({ name, size = 24, className = '' }: SkillIconProps) {
-  const IconComponent = (Icons as Record<string, unknown>)[name] as React.ElementType;
-  
-  if (!IconComponent) {
-    return <Icons.Code size={size} className={className} />;
-  }
-  
+  const IconComponent = ICONS[name] ?? Code;
   return <IconComponent size={size} className={className} />;
 }

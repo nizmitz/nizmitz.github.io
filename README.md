@@ -16,16 +16,15 @@ This repository contains the source code for my professional portfolio website, 
 - **Multi-Format Résumé Export**: Generate International, Europass (EU), or Japan rirekisho résumés as PDF or Word — built client-side on click via lazy-loaded chunks, no server round-trip.
 - **Cover Letter Generator**: A fillable form produces a matching cover letter alongside the résumé.
 - **Single Content Source**: All copy — profile, experience, skills, certifications — lives in `src/data.ts` and feeds both the website and every generated document.
-- **Dockerized**: Containerized for consistent development and production environments.
-- **Hardened Nginx**: Optimized for security and performance with Gzip compression and secure headers.
+- **Prerendered**: The build renders the page to static HTML (`scripts/prerender.mjs`), so crawlers, link previews and applicant-tracking systems read the résumé without running JavaScript. React hydrates it in the browser.
+- **Secure Headers**: `public/_headers` sets a Content-Security-Policy, Permissions-Policy and framing rules.
 - **Automated Deployment**: GitHub Actions deploys to Cloudflare Workers static assets.
 
 ## 💻 Local Development
 
 ### Prerequisites
 
-- Node.js (Latest LTS recommended)
-- Docker (Optional, for containerized execution)
+- Node.js 24 (or `nix develop`)
 
 ### Setup
 
@@ -46,25 +45,16 @@ Ensuring code quality through automated checks:
 - **Testing**: Run `npm run test` for unit tests powered by Vitest.
 - **CI/CD**: Pre-commit hooks via Husky ensure only quality code is committed.
 
-## 🐳 Docker (Optional Local/Alternative Path)
+## 🚀 Deploy
 
-Pushes to `master` deploy to Cloudflare Workers (see `wrangler.jsonc` and `.github/workflows/deploy.yml`). The workflow needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which `terraform-cloudflare` creates. The Docker setup below is an optional alternative for local testing or self-hosting the built static site — it is not the production deploy path.
+Pushes to `master` deploy to Cloudflare Workers (see `wrangler.jsonc` and `.github/workflows/deploy.yml`). The deploy job runs in the `production` environment, which only allows `master`. It reads the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which `terraform-cloudflare` creates. Pull requests run lint, tests, the build and `wrangler deploy --dry-run`.
 
-The project uses a multi-stage Docker build for an optimized and secure production image.
+`npm run build` runs three steps: the client build, a server build of `src/entry-server.tsx`, and `scripts/prerender.mjs`, which writes the rendered HTML into `dist/index.html`. Preview the result with `npx wrangler dev`.
 
-**Build the image:**
-```bash
-docker build -t portfolio-web .
-```
-
-**Run the container:**
-```bash
-docker run -p 8080:8080 portfolio-web
-```
+The link-preview card `public/og-image.png` is rendered from `scripts/og-image.html`; the command is in that file.
 
 ## 🔐 Security & Maintenance
 
-- **Non-Root Execution**: The production image runs as a non-privileged user.
 - **SAST**: Regular dependency auditing via `npm audit` and `npm-check-updates`.
 
 ---
