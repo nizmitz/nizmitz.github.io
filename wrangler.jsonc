@@ -1,0 +1,11 @@
+// resume.nizmitz.com: static Vite build served by Cloudflare Workers. No Worker script, so
+// requests are free and unlimited.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "resume",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  // Cloudflare creates and owns the DNS record. Deploys from CI replace an existing one.
+  "routes": [{ "pattern": "resume.nizmitz.com", "custom_domain": true }],
+  "workers_dev": false
+}
