@@ -18,7 +18,7 @@ This repository contains the source code for my professional portfolio website, 
 - **Single Content Source**: All copy — profile, experience, skills, certifications — lives in `src/data.ts` and feeds both the website and every generated document.
 - **Dockerized**: Containerized for consistent development and production environments.
 - **Hardened Nginx**: Optimized for security and performance with Gzip compression and secure headers.
-- **Automated Deployment**: Integrated with GitHub Actions for seamless delivery to GitHub Pages.
+- **Automated Deployment**: GitHub Actions deploys to Cloudflare Workers static assets.
 
 ## 💻 Local Development
 
@@ -48,7 +48,7 @@ Ensuring code quality through automated checks:
 
 ## 🐳 Docker (Optional Local/Alternative Path)
 
-Production deployment is handled via GitHub Actions to GitHub Pages (see `.github/workflows/deploy.yml`). The Docker setup below is an optional alternative for local testing or self-hosting the built static site — it is not the production deploy path.
+Pushes to `master` deploy to Cloudflare Workers (see `wrangler.jsonc` and `.github/workflows/deploy.yml`). The workflow needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, which `terraform-cloudflare` creates. The Docker setup below is an optional alternative for local testing or self-hosting the built static site — it is not the production deploy path.
 
 The project uses a multi-stage Docker build for an optimized and secure production image.
 
@@ -66,7 +66,6 @@ docker run -p 8080:8080 portfolio-web
 
 - **Non-Root Execution**: The production image runs as a non-privileged user.
 - **SAST**: Regular dependency auditing via `npm audit` and `npm-check-updates`.
-- **Bypass Jekyll**: Deployments to GitHub Pages leverage a `.nojekyll` bypass for static asset integrity.
 
 ---
 © 2026 Fattah Emir Yanuar. All rights reserved.
